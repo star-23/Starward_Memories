@@ -545,7 +545,7 @@ const charsEl  = $('chars');
 let firstRender = true;
 let toastTimer = null;
 
-/* ==================== 渲染 ==================== */
+ /* ==================== 渲染 ==================== */
 const PREVIEW_MAX = 1200;
 
 function itemHTML(it, idx){
@@ -555,4 +555,279 @@ function itemHTML(it, idx){
 
   return `<article class="item" data-id="${it.id}">
     <div class="item-top">
-      <span class="seq">${String(id.
+      <span class="seq">${String(idx+1).padStart(3,'0')}</span>
+      <span class="sep"></span>
+      <span>${fmtLen(len)}</span>
+      <span class="sep"></span>
+      <span>${fmtTime(it.updatedAt || it.createdAt)}</span>
+      ${it.pinned ? `<span class="pin">${ICON.pin}<span>PINNED</span></span>` : ''}
+    </div>
+    <div class="content"><p>${esc(body)}${truncated ? '\n\n……' : ''}</p></div>
+    <div class="acts">
+      <button class="act" data-act="copy" type="button">${ICON.copy}<span>复制</span></button>
+      <button class="act" data-act="pin"  type="button">${ICON.pin}<span>${it.pinned ? '取消' : '置顶'}</span></button>
+      <button class="act" data-act="edit" type="button">${ICON.edit}<span>编辑</span></button>
+      <button class="act" data-act="del"  type="button">${ICON.del}<span>删除</span></button>
+    </div>
+  </article>`;
+}
+
+function render(){
+  const q = state.q.trim().toLowerCase();
+  const items = state.items
+    .filter(i => !q || i.text.toLowerCase().indexOf(q) !== -1)
+    .sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0) || (b.updatedAt||0) - (a.updatedAt||0));
+
+  countEl.textContent = state.items.length;
+
+  if(!items.length){
+    listEl.innerHTML = '';
+    listEl.classList.add('hide');
+    emptyEl.classList.add('on');
+    return;
+  }
+  listEl.classList.remove('hide');
+  emptyEl.classList.remove('on');
+  listEl.innerHTML = items.map(itemHTML).join('');
+
+  requestAnimationFrame(() => {
+    const limit = parseFloat(clampH()) + 4;
+    listEl.querySelectorAll('.content').forEach(c => {
+      if(c.scrollHeight > limit) c.classList.add('overflow');
+    });
+    if(firstRender){
+      firstRender = false;
+      listEl.querySelectorAll('.item').forEach((el, i) => {
+        if(i < 14){
+          el.style.animationDelay = (i * 30) + 'ms';
+          el.classList.add('enter');
+        }
+      });
+    }
+  });
+}
+
+/* ==================== 展开 / 收起 ==================== */
+function expand(el){
+  el.style.maxHeight = el.scrollHeight + 'px';
+  el.classList.add('expanded');
+  el.addEventListener('transitionend', function onEnd(e){
+    if(e.propertyName !== 'max-height') return;
+    el.removeEventListener('transitionend', onEnd);
+    if(el.classList.contains('expanded')) el.style.maxHeight = 'none';
+  });
+}
+function collapse(el){
+  el.style.maxHeight = el.scrollHeight + 'px';
+  void el.offsetHeight;
+  el.style.maxHeight = clampH();
+  el.classList.remove('expanded');
+}
+
+/* ==================== 复制 ==================== */
+async function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try { await navigator.clipboard.writeText(text); return true; } catch(e){ /* 降级 */ }
+  }
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly','');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  }catch(e){ return false; }
+}
+
+/* ==================== Toast ==================== */
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 1600);
+}
+
+/* ==================== 条目动作 ==================== */
+function flash(el){
+  el.classList.add('flash');
+  setTimeout(() => el.classList.remove('flash'), 700);
+}
+
+async function handleAction(act, item, el){
+  switch(act){
+    case 'copy': {
+      const ok = await copyText(item.text);
+      if(ok){ flash(el); toast('已复制 · COPIED'); }
+      else  { toast('复制失败 · 请长按选择'); }
+      break;
+    }
+    case 'pin': {
+      item.pinned = !item.pinned;
+      await Store.put(item);
+      render();
+      toast(item.pinned ? '已置顶 · PINNED' : '已取消置顶 · UNPINNED');
+      break;
+    }
+    case 'edit': {
+      openSheet(item);
+      break;
+    }
+    case 'del': {
+      el.classList.add('removing');
+      await wait(280);
+      try { await Store.del(item.id); } catch(e){}
+      state.items = state.items.filter(i => i.id !== item.id);
+      render();
+      toast('已删除 · DELETED');
+      break;
+    }
+  }
+}
+
+listEl.addEventListener('click', e => {
+  const itemEl = e.target.closest('.item');
+  if(!itemEl) return;
+  const item = state.items.find(i => i.id === itemEl.dataset.id);
+  if(!item) return;
+
+  const actBtn = e.target.closest('.act');
+  if(actBtn){
+    e.stopPropagation();
+    handleAction(actBtn.dataset.act, item, itemEl);
+    return;
+  }
+
+  const content = e.target.closest('.content');
+  if(content && content.classList.contains('overflow')){
+    content.classList.contains('expanded') ? collapse(content) : expand(content);
+  }
+});
+
+/* ==================== 底部面板 ==================== */
+function updateChars(){
+  charsEl.textContent = editorEl.value.length.toLocaleString('en-US') + ' CHARS';
+}
+
+function openSheet(item){
+  state.editingId = item ? item.id : null;
+  $('sheetTitle').textContent = item ? '编辑条目 / EDIT' : '新建条目 / NEW';
+  editorEl.value = item ? item.text : '';
+  updateChars();
+  maskEl.classList.add('on');
+  sheetEl.classList.add('on');
+  sheetEl.setAttribute('aria-hidden','false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeSheet(){
+  maskEl.classList.remove('on');
+  sheetEl.classList.remove('on');
+  sheetEl.setAttribute('aria-hidden','true');
+  document.body.style.overflow = '';
+  editorEl.blur();
+}
+
+async function save(){
+  const text = editorEl.value;
+  if(!text.trim()){ toast('内容为空 · EMPTY'); return; }
+
+  const now = Date.now();
+  const editingId = state.editingId;
+  let item, isNew = false;
+
+  if(editingId){
+    item = state.items.find(i => i.id === editingId);
+    if(!item){ closeSheet(); return; }
+    item.text = text;
+    item.updatedAt = now;
+  }else{
+    isNew = true;
+    item = {
+      id: 'p' + now.toString(36) + Math.random().toString(36).slice(2,6),
+      text: text,
+      pinned: false,
+      createdAt: now,
+      updatedAt: now
+    };
+    state.items.push(item);
+  }
+
+  try { await Store.put(item); }
+  catch(e){ toast('保存失败 · ERROR'); return; }
+
+  closeSheet();
+  state.editingId = null;
+  render();
+
+  if(isNew){
+    const el = listEl.querySelector('.item[data-id="' + item.id + '"]');
+    if(el) el.classList.add('enter');
+  }
+  toast('已保存 · SAVED');
+}
+
+/* ==================== 事件绑定 ==================== */
+$('fab').addEventListener('click', () => openSheet(null));
+$('closeSheet').addEventListener('click', closeSheet);
+maskEl.addEventListener('click', closeSheet);
+$('saveBtn').addEventListener('click', save);
+editorEl.addEventListener('input', updateChars);
+
+$('pasteBtn').addEventListener('click', async () => {
+  try{
+    if(!navigator.clipboard || !navigator.clipboard.readText) throw new Error('unsupported');
+    const t = await navigator.clipboard.readText();
+    if(!t){ toast('剪贴板为空 · EMPTY'); return; }
+    const cur = editorEl.value;
+    editorEl.value = cur ? (cur.replace(/\s*$/,'') + '\n' + t) : t;
+    updateChars();
+    toast('已读取 · PASTED');
+  }catch(e){
+    toast('无法自动读取，请长按粘贴');
+  }
+});
+
+qEl.addEventListener('input', () => {
+  state.q = qEl.value;
+  clearQEl.classList.toggle('on', qEl.value.length > 0);
+  render();
+});
+clearQEl.addEventListener('click', () => {
+  qEl.value = ''; state.q = '';
+  clearQEl.classList.remove('on');
+  render();
+});
+
+editorEl.addEventListener('keydown', e => {
+  if((e.metaKey || e.ctrlKey) && e.key === 'Enter'){ e.preventDefault(); save(); }
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && sheetEl.classList.contains('on')) closeSheet();
+});
+
+/* ==================== 启动 ==================== */
+(async function boot(){
+  await Store.init();
+  try { state.items = await Store.all(); } catch(e){ state.items = []; }
+  render();
+})();
+
+})();
+</script>
+
+<script>
+/* ==================== PWA：Service Worker 注册 ==================== */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+
+</body>
+</html>
