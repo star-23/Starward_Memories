@@ -10,22 +10,16 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>粘贴簿 / ARCHIVE</title>
 <style>
-/* ============ 基础 ============ */
 *,*::before,*::after{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-
 :root{
   --mono: ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
   --sans: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
   --ease: cubic-bezier(.22,1,.36,1);
   --spring: cubic-bezier(.34,1.4,.64,1);
-  --line:#1d1d1d;
-  --line-2:#2e2e2e;
-  --fg:#ededed;
-  --fg-2:#8b8b8b;
-  --fg-3:#565656;
+  --line:#1d1d1d; --line-2:#2e2e2e;
+  --fg:#ededed; --fg-2:#8b8b8b; --fg-3:#565656;
   --clamp: 96px;
 }
-
 html{ height:100%; }
 body{
   margin:0; min-height:100%;
@@ -36,7 +30,6 @@ body{
   -webkit-user-select:none; user-select:none;
 }
 input,textarea{ -webkit-user-select:text; user-select:text; }
-
 body::before{
   content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
   background-image:
@@ -50,16 +43,12 @@ body::after{
   content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
   background:radial-gradient(ellipse at 50% 115%, rgba(255,255,255,.05), transparent 62%);
 }
-
-/* ============ 外壳 ============ */
 .app{
   position:relative; z-index:1;
   max-width:860px; margin:0 auto;
   min-height:100vh; min-height:100dvh;
   display:flex; flex-direction:column;
 }
-
-/* ============ 顶栏 ============ */
 .hud{
   position:sticky; top:0; z-index:20;
   display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -90,8 +79,6 @@ body::after{
   0%,100%{ opacity:.25; transform:scale(.75); }
   50%{ opacity:1; transform:scale(1); }
 }
-
-/* ============ 搜索 ============ */
 .toolbar{ padding:12px 16px 4px; }
 .search{
   display:flex; align-items:center; gap:10px;
@@ -117,15 +104,12 @@ body::after{
 }
 .search-clear.on{ opacity:1; transform:none; pointer-events:auto; }
 .search-clear svg{ width:13px; height:13px; }
-
-/* ============ 列表 ============ */
 .list{
   flex:1;
   padding:12px 16px calc(120px + env(safe-area-inset-bottom));
   display:flex; flex-direction:column; gap:10px;
 }
 .list.hide{ display:none; }
-
 .item{
   position:relative;
   border:1px solid var(--line);
@@ -136,7 +120,6 @@ body::after{
 }
 .item.flash{ border-color:#616161; }
 .item.removing{ opacity:0; transform:translateX(-18px) scale(.97); }
-
 .item::before,.item::after{
   content:''; position:absolute; width:11px; height:11px; pointer-events:none;
   border-color:#3c3c3c; opacity:0;
@@ -146,13 +129,11 @@ body::after{
 .item::after{ right:-1px; bottom:-1px; border-right:1px solid; border-bottom:1px solid; }
 .item:active::before,.item:active::after,
 .item.flash::before,.item.flash::after{ opacity:1; }
-
 @keyframes enter{
   from{ opacity:0; transform:translateY(14px) scale(.985); }
   to{ opacity:1; transform:none; }
 }
 .item.enter{ animation:enter .46s var(--ease) both; }
-
 .item-top{
   display:flex; align-items:center; gap:9px; margin-bottom:9px;
   font-family:var(--mono); font-size:10px; letter-spacing:.12em;
@@ -165,7 +146,6 @@ body::after{
   color:#fff; opacity:.85; flex:none;
 }
 .item-top .pin svg{ width:11px; height:11px; }
-
 .content{
   position:relative;
   max-height:var(--clamp);
@@ -188,7 +168,6 @@ body::after{
   overflow-wrap:anywhere;
   word-break:break-word;
 }
-
 .acts{ display:flex; align-items:stretch; margin-top:10px; border-top:1px solid var(--line); }
 .act{
   flex:1; position:relative;
@@ -210,8 +189,6 @@ body::after{
   .act:hover svg{ transform:translateY(-1px) scale(1.08); }
 }
 .act:active{ transform:scale(.9); color:#fff; }
-
-/* ============ 空状态 ============ */
 .empty{
   display:none;
   flex:1; flex-direction:column; align-items:center; justify-content:center;
@@ -223,8 +200,6 @@ body::after{
 .empty.on{ display:flex; opacity:1; transform:none; }
 .empty svg{ width:38px; height:38px; opacity:.35; }
 .empty p{ margin:0; font-family:var(--mono); font-size:11px; letter-spacing:.22em; }
-
-/* ============ 悬浮新建按钮 ============ */
 .fab{
   position:fixed; right:18px;
   bottom:calc(22px + env(safe-area-inset-bottom));
@@ -238,8 +213,6 @@ body::after{
 .fab svg{ width:22px; height:22px; transition:transform .45s var(--spring); }
 .fab:active{ transform:scale(.9); }
 .fab:active svg{ transform:rotate(90deg); }
-
-/* ============ 遮罩 & 底部面板 ============ */
 .mask{
   position:fixed; inset:0; z-index:40;
   background:rgba(0,0,0,.76);
@@ -248,7 +221,6 @@ body::after{
   transition:opacity .4s var(--ease);
 }
 .mask.on{ opacity:1; pointer-events:auto; }
-
 .sheet{
   position:fixed; z-index:50;
   left:0; right:0; bottom:0; margin:0 auto;
@@ -263,9 +235,7 @@ body::after{
   will-change:transform;
 }
 .sheet.on{ transform:translateY(0); }
-
 .grab{ width:38px; height:3px; border-radius:2px; background:#2a2a2a; margin:0 auto 14px; }
-
 .sheet-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
 .sheet-title{
   font-family:var(--mono); font-size:11px; letter-spacing:.2em;
@@ -279,7 +249,6 @@ body::after{
 }
 .icon-btn:active{ transform:scale(.88); color:#fff; }
 .icon-btn svg{ width:14px; height:14px; }
-
 #editor{
   width:100%; min-height:180px; max-height:46dvh;
   background:#000; border:1px solid var(--line); border-radius:2px;
@@ -290,14 +259,19 @@ body::after{
 }
 #editor:focus{ border-color:#3a3a3a; }
 #editor::placeholder{ color:var(--fg-3); }
-
 .sheet-foot{
   display:flex; align-items:center; justify-content:space-between; gap:12px;
   margin-top:12px;
 }
 .chars{ font-family:var(--mono); font-size:10px; letter-spacing:.12em; color:var(--fg-3); }
+.clip-status{
+  font-family:var(--mono); font-size:10px; letter-spacing:.1em;
+  color:var(--fg-3);
+  transition:color .25s;
+  -webkit-user-select:none; user-select:none;
+}
+.clip-status.has{ color:#cfcfcf; cursor:pointer; }
 .sheet-btns{ display:flex; gap:8px; }
-
 .btn{
   height:44px; padding:0 16px;
   display:inline-flex; align-items:center; gap:7px;
@@ -310,8 +284,6 @@ body::after{
 .btn svg{ width:14px; height:14px; }
 .btn:active{ transform:scale(.95); }
 .btn.primary{ background:#f2f2f2; color:#000; border-color:#f2f2f2; }
-
-/* ============ Toast ============ */
 .toast{
   position:fixed; left:50%; z-index:80;
   bottom:calc(96px + env(safe-area-inset-bottom));
@@ -323,8 +295,6 @@ body::after{
   transition:opacity .28s var(--ease), transform .28s var(--ease);
 }
 .toast.on{ opacity:1; transform:translate(-50%, 0); }
-
-/* ============ 平板 ============ */
 @media (min-width:720px){
   :root{ --clamp: 120px; }
   .hud{ padding-left:24px; padding-right:24px; }
@@ -337,7 +307,6 @@ body::after{
 @media (max-width:400px){
   .brand .s{ display:none; }
 }
-
 @media (prefers-reduced-motion: reduce){
   *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
@@ -412,7 +381,10 @@ body::after{
   </div>
   <textarea id="editor" placeholder="在此粘贴或输入内容…" spellcheck="false"></textarea>
   <div class="sheet-foot">
-    <span class="chars" id="chars">0 CHARS</span>
+    <div style="display:flex;flex-direction:column;gap:4px;">
+      <span class="chars" id="chars">0 CHARS</span>
+      <span class="clip-status" id="clipStatus">内部剪贴板: 空</span>
+    </div>
     <div class="sheet-btns">
       <button class="btn" id="pasteBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -432,7 +404,6 @@ body::after{
 (function(){
 'use strict';
 
-/* ==================== 线性图标 ==================== */
 const S = 'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"';
 const ICON = {
   copy: `<svg viewBox="0 0 24 24" ${S}><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15.5V5.5A1.5 1.5 0 0 1 6.5 4h10"/></svg>`,
@@ -441,7 +412,6 @@ const ICON = {
   del:  `<svg viewBox="0 0 24 24" ${S}><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13h9l1-13"/></svg>`
 };
 
-/* ==================== 工具 ==================== */
 const $ = id => document.getElementById(id);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -464,8 +434,9 @@ function clampH(){
   return getComputedStyle(document.documentElement).getPropertyValue('--clamp').trim() || '96px';
 }
 
-/* ==================== 存储层（IndexedDB → localStorage 降级） ==================== */
+/* ==================== 存储层 ==================== */
 const LS_KEY = 'pastebook.items.v1';
+const CLIP_KEY = 'pastebook.clipboard.v1';
 let _db = null, idbOK = true;
 
 function openIDB(){
@@ -531,7 +502,24 @@ const Store = {
   }
 };
 
-/* ==================== 状态 & 元素 ==================== */
+/* ==================== 内部剪贴板 ==================== */
+const InternalClipboard = {
+  text: '',
+  load(){
+    try { this.text = localStorage.getItem(CLIP_KEY) || ''; } catch(e){ this.text = ''; }
+  },
+  set(text){
+    this.text = text;
+    try { localStorage.setItem(CLIP_KEY, text); } catch(e){ /* 空间不足时静默失败，内存里仍保留 */ }
+  },
+  get(){ return this.text; },
+  clear(){
+    this.text = '';
+    try { localStorage.removeItem(CLIP_KEY); } catch(e){}
+  }
+};
+
+/* ==================== 状态 ==================== */
 const state = { items: [], q: '', editingId: null };
 const listEl   = $('list');
 const emptyEl  = $('empty');
@@ -542,10 +530,11 @@ const sheetEl  = $('sheet');
 const maskEl   = $('mask');
 const editorEl = $('editor');
 const charsEl  = $('chars');
+const clipStatusEl = $('clipStatus');
 let firstRender = true;
 let toastTimer = null;
 
- /* ==================== 渲染 ==================== */
+/* ==================== 渲染 ==================== */
 const PREVIEW_MAX = 1200;
 
 function itemHTML(it, idx){
@@ -624,23 +613,41 @@ function collapse(el){
   el.classList.remove('expanded');
 }
 
-/* ==================== 复制 ==================== */
+/* ==================== 复制：内部优先 + 系统兜底 ==================== */
 async function copyText(text){
+  // 1. 先写内部剪贴板（完整、可靠、不截断）
+  InternalClipboard.set(text);
+  updateClipStatus();
+
+  // 2. 尽力写系统剪贴板（跨应用用，失败不影响内部）
   if(navigator.clipboard && navigator.clipboard.writeText){
-    try { await navigator.clipboard.writeText(text); return true; } catch(e){ /* 降级 */ }
+    try { await navigator.clipboard.writeText(text); } catch(e){}
+  } else {
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly','');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }catch(e){}
   }
-  try{
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly','');
-    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
-    document.body.appendChild(ta);
-    ta.select();
-    ta.setSelectionRange(0, text.length);
-    const ok = document.execCommand('copy');
-    document.body.removeChild(ta);
-    return ok;
-  }catch(e){ return false; }
+  return true;
+}
+
+/* ==================== 内部剪贴板状态 ==================== */
+function updateClipStatus(){
+  const t = InternalClipboard.get();
+  if(t && t.length){
+    clipStatusEl.textContent = '内部剪贴板: ' + t.length + ' 字符（点击清空）';
+    clipStatusEl.classList.add('has');
+  } else {
+    clipStatusEl.textContent = '内部剪贴板: 空';
+    clipStatusEl.classList.remove('has');
+  }
 }
 
 /* ==================== Toast ==================== */
@@ -649,7 +656,7 @@ function toast(msg){
   t.textContent = msg;
   t.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('on'), 1600);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 1800);
 }
 
 /* ==================== 条目动作 ==================== */
@@ -661,9 +668,9 @@ function flash(el){
 async function handleAction(act, item, el){
   switch(act){
     case 'copy': {
-      const ok = await copyText(item.text);
-      if(ok){ flash(el); toast('已复制 · COPIED'); }
-      else  { toast('复制失败 · 请长按选择'); }
+      await copyText(item.text);
+      flash(el);
+      toast('已复制 · 内部 ' + item.text.length + ' 字符');
       break;
     }
     case 'pin': {
@@ -718,6 +725,7 @@ function openSheet(item){
   $('sheetTitle').textContent = item ? '编辑条目 / EDIT' : '新建条目 / NEW';
   editorEl.value = item ? item.text : '';
   updateChars();
+  updateClipStatus();
   maskEl.classList.add('on');
   sheetEl.classList.add('on');
   sheetEl.setAttribute('aria-hidden','false');
@@ -771,25 +779,49 @@ async function save(){
   toast('已保存 · SAVED');
 }
 
+/* ==================== 粘贴：内部优先，系统兜底 ==================== */
+function insertText(t){
+  const cur = editorEl.value;
+  editorEl.value = cur ? (cur.replace(/\s*$/,'') + '\n' + t) : t;
+  updateChars();
+}
+
+async function pasteInternalOrSystem(){
+  // 1. 优先内部剪贴板
+  const internal = InternalClipboard.get();
+  if(internal && internal.length){
+    insertText(internal);
+    toast('已从内部剪贴板粘贴 · ' + internal.length + ' 字符');
+    return;
+  }
+
+  // 2. 内部为空，尝试系统剪贴板
+  let sys = '';
+  if(navigator.clipboard && navigator.clipboard.readText){
+    try { sys = await navigator.clipboard.readText(); } catch(e){}
+  }
+  if(sys && sys.length){
+    insertText(sys);
+    toast('已从系统剪贴板粘贴 · ' + sys.length + ' 字符');
+    return;
+  }
+
+  toast('剪贴板为空，请先复制内容');
+}
+
 /* ==================== 事件绑定 ==================== */
 $('fab').addEventListener('click', () => openSheet(null));
 $('closeSheet').addEventListener('click', closeSheet);
 maskEl.addEventListener('click', closeSheet);
 $('saveBtn').addEventListener('click', save);
 editorEl.addEventListener('input', updateChars);
+$('pasteBtn').addEventListener('click', pasteInternalOrSystem);
 
-$('pasteBtn').addEventListener('click', async () => {
-  try{
-    if(!navigator.clipboard || !navigator.clipboard.readText) throw new Error('unsupported');
-    const t = await navigator.clipboard.readText();
-    if(!t){ toast('剪贴板为空 · EMPTY'); return; }
-    const cur = editorEl.value;
-    editorEl.value = cur ? (cur.replace(/\s*$/,'') + '\n' + t) : t;
-    updateChars();
-    toast('已读取 · PASTED');
-  }catch(e){
-    toast('无法自动读取，请长按粘贴');
-  }
+clipStatusEl.addEventListener('click', () => {
+  if(!InternalClipboard.get()) return;
+  InternalClipboard.clear();
+  updateClipStatus();
+  toast('内部剪贴板已清空');
 });
 
 qEl.addEventListener('input', () => {
@@ -812,6 +844,7 @@ document.addEventListener('keydown', e => {
 
 /* ==================== 启动 ==================== */
 (async function boot(){
+  InternalClipboard.load();
   await Store.init();
   try { state.items = await Store.all(); } catch(e){ state.items = []; }
   render();
@@ -821,7 +854,6 @@ document.addEventListener('keydown', e => {
 </script>
 
 <script>
-/* ==================== PWA：Service Worker 注册 ==================== */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {});
