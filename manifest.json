@@ -1,0 +1,19 @@
+{
+  "name": "粘贴簿",
+  "short_name": "粘贴簿",
+  "description": "本地离线的剪贴板归档工具",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
